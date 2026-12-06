@@ -64,56 +64,123 @@ input.txt{width:100%;font:inherit;padding:14px;border:2px solid var(--line);bord
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .mascot{width:120px;height:120px}
 .tip{color:var(--mute);font-size:14px;margin-top:16px}
+.tabs{display:flex;gap:8px;margin:14px 16px 0}
+.tabs button{flex:1;font:inherit;font-weight:800;padding:10px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--mute)}
+.tabs button.on{border-color:var(--a);color:var(--a);background:#FDEDE8}
+.say{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.spk{border:none;background:var(--sky);color:#fff;border-radius:16px;width:58px;height:58px;font-size:26px;box-shadow:0 5px 0 #3F5FB0;flex:none}
+.spk.sm{width:42px;height:42px;font-size:18px;border-radius:12px;box-shadow:0 4px 0 #3F5FB0}
+.spk.slow{background:#8FA6E0;box-shadow:0 4px 0 #6C84C4}
+.es{font-size:21px;font-weight:700}.en{color:var(--mute);font-size:15px}
+.mic{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+.micbtn{width:84px;height:84px;border-radius:50%;border:none;background:var(--a);color:#fff;font-size:36px;box-shadow:0 6px 0 var(--a2)}
+.micbtn.on{background:var(--bad);animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}
+.heard{min-height:24px;text-align:center;color:var(--mute);font-size:16px}.heard.got{color:var(--ink);font-weight:700}
+.link{background:none;border:none;color:var(--sky);font:inherit;font-weight:700;font-size:15px;padding:4px}
+.hint{background:#FFF3D6;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bub{max-width:85%;padding:10px 14px;border-radius:18px;font-size:17px}
+.bub.npc{background:#fff;border:2px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.me{background:var(--ok);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bub .en{display:none;margin-top:4px}.bub.show .en{display:block}
+.bub .row{display:flex;gap:8px;align-items:flex-start}
+.setting{color:var(--mute);margin:-6px 0 14px;font-size:15px}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="course.js"></script>
+<script src="course2.js"></script>
 <script>
-const MAXH=5, REGEN=30*60*1000, COLORS=['#E8664A','#2E9E8F','#5B7FD6','#B65FB8'];
-const ICONS=['🥚','💬','☕','🍞','🐻','✨','✈️','🔢','❓','🎵','☀️','👪'];
+const MAXH=5, REGEN=30*60*1000, COLORS=['#E8664A','#2E9E8F','#5B7FD6','#B65FB8','#D9822B','#3D8C5C','#7A5FC2'];
+const ICONS=['🥚','💬','☕','🍞','🐻','✨','✈️','🔢','❓','🎵','☀️','👪','🗓️','📸','🩺','📅','🎬','💼','🏨','🛍️','🚇'];
 const MASCOT=`<svg class="mascot" viewBox="0 0 120 120"><path d="M20 55a40 36 0 1 1 22 33l-20 14 6-20a40 36 0 0 1-8-27z" fill="#E8664A"/><circle cx="46" cy="52" r="9" fill="#fff"/><circle cx="76" cy="52" r="9" fill="#fff"/><circle cx="48" cy="54" r="4.5" fill="#2B2A33"/><circle cx="78" cy="54" r="4.5" fill="#2B2A33"/><path d="M48 72q13 11 26 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="96" cy="26" r="9" fill="#F2B33D"/></svg>`;
 let S=JSON.parse(localStorage.getItem('hablito')||'null')||{done:{},xp:0,hearts:MAXH,hAt:Date.now(),streak:0,last:null};
+if(!S.tab)S.tab=0;
 const save=()=>localStorage.setItem('hablito',JSON.stringify(S));
 const $=document.getElementById('app');
 const day=d=>new Date(d).toDateString();
 function regen(){if(S.hearts>=MAXH){S.hAt=Date.now();return}const n=Math.floor((Date.now()-S.hAt)/REGEN);if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.hAt+=n*REGEN}save()}
 function streakNow(){if(!S.last)return 0;const diff=Math.round((new Date(day(Date.now()))-new Date(day(S.last)))/864e5);return diff<=1?S.streak:0}
-const skills=[];COURSE.forEach((u,ui)=>u.skills.forEach(s=>skills.push({...s,ui})));
-const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
+const TRACKS=[{name:'Beginner',units:COURSE},{name:'Intermediate',units:COURSE2}];
+const skills=[];TRACKS.forEach((tr,ti)=>tr.units.forEach((u,ui)=>u.skills.forEach(s=>skills.push({...s,ti,ui}))));
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:"'«»…-]/g,' ').replace(/\s+/g,' ').trim();
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// does a spoken/typed reply fit one of the accepted keyword patterns?
+const kwMatch=(reply,accept)=>{const w=norm(reply).split(' ').filter(Boolean);return w.length>0&&accept.some(p=>p.split(' ').every(k=>k.split('|').some(a=>w.some(x=>x.startsWith(norm(a))))))};
+// is a spoken sentence close enough to the target (75% of its words)?
+const sayMatch=(reply,targets)=>{const w=new Set(norm(reply).split(' '));return targets.some(t=>{const tw=norm(t).split(' ');return tw.filter(x=>w.has(x)).length/tw.length>=0.75})};
 
+// ---------- voice ----------
+let VOICE=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));VOICE=v.find(x=>/es-ES/i.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let SAYS=[];
+function speak(text,slow){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=slow?0.6:0.9;speechSynthesis.speak(u)}
+const sayIdx=t=>{SAYS.push(t);return SAYS.length-1};
+const spkBtns=(text,cls='')=>{const i=sayIdx(text);return `<button class="spk ${cls}" onclick="speak(SAYS[${i}])" aria-label="Play">🔊</button><button class="spk sm slow" onclick="speak(SAYS[${i}],1)" aria-label="Play slowly">🐢</button>`};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let REC=null;
+function micUI(){return `<div class="mic">${SR?`<button class="micbtn" id="micbtn" onclick="listen()" aria-label="Speak">🎤</button><div class="heard" id="heard">Tap the mic and speak</div><button class="link" id="typeLink" onclick="showType()">⌨️ Type instead</button>`:''}
+<input class="txt" id="typed" ${SR?'style="display:none"':''} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer in Spanish" oninput="setAns(this.value)" onkeydown="if(event.key==='Enter')enterKey()"></div>`}
+function showType(){const i=document.getElementById('typed');i.style.display='';i.focus();const l=document.getElementById('typeLink');if(l)l.style.display='none'}
+function setAns(v){L.ans=v.trim()||null;upd()}
+function listen(){const b=document.getElementById('micbtn'),h=document.getElementById('heard');
+  if(REC){REC.stop();return}
+  speechSynthesis&&speechSynthesis.cancel();
+  REC=new SR();REC.lang='es-ES';REC.interimResults=true;REC.continuous=false;REC.maxAlternatives=1;
+  b.classList.add('on');h.className='heard';h.textContent='Listening…';
+  REC.onresult=e=>{const txt=Array.from(e.results).map(r=>r[0].transcript).join('');h.className='heard got';h.textContent='“'+txt+'”';setAns(txt)};
+  REC.onerror=e=>{h.className='heard';h.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone is blocked. Allow it in Settings, or type instead.':"Didn't catch that. Tap the mic and try again."};
+  REC.onend=()=>{b.classList.remove('on');REC=null};
+  try{REC.start()}catch(err){b.classList.remove('on');REC=null;showType()}}
+function stopMic(){if(REC){try{REC.abort()}catch(e){}REC=null}}
+
+// ---------- home ----------
 function topbar(){regen();const mins=S.hearts<MAXH?Math.ceil((REGEN-(Date.now()-S.hAt))/60000):0;
 return `<div class="top"><span class="brand">Hablito</span><span class="stat">🔥 ${streakNow()}</span><span class="stat">⭐ ${S.xp}</span><span class="stat" title="${mins?'+1 in '+mins+' min':''}">❤️ ${S.hearts}</span></div>`}
-
-function home(){
-  let h=topbar()+'<div class="path">',idx=0,unlocked=true;
-  COURSE.forEach((u,ui)=>{h+=`<div class="unit" style="background:${COLORS[ui]}">Unit ${ui+1}<small>${esc(u.title)}</small></div>`;
-    u.skills.forEach((s,si)=>{const k=idx,done=S.done[k]||0,total=s.lessons.length,open=unlocked,off=[0,60,90,60,0,-60,-90,-60][k%8];
-      h+=`<div class="node" style="transform:translateX(${off}px)"><button class="dot ${open?'':'locked'}" style="background:${done>=total?'#F2B33D':COLORS[ui]}" onclick="${open?`start(${k})`:''}">${open?(done>=total?'👑':ICONS[k]):'🔒'}</button><span>${esc(s.title)}</span><p class="sub">${done}/${total} lessons</p></div>`;
-      if(done<1)unlocked=false;idx++})});
-  $.innerHTML=h+'</div>';
+function setTab(i){S.tab=i;save();home()}
+function home(){stopMic();
+  let h=topbar()+`<div class="tabs">${TRACKS.map((tr,i)=>`<button class="${S.tab===i?'on':''}" onclick="setTab(${i})">${tr.name}</button>`).join('')}</div><div class="path">`;
+  let k=0,unlocked=true,uOff=0;
+  TRACKS.forEach((tr,ti)=>{unlocked=true;tr.units.forEach((u,ui)=>{const col=COLORS[(uOff+ui)%COLORS.length];
+    if(ti===S.tab)h+=`<div class="unit" style="background:${col}">Unit ${ui+1}<small>${esc(u.title)}</small></div>`;
+    u.skills.forEach(s=>{const done=S.done[k]||0,total=s.lessons.length,open=unlocked,off=[0,60,90,60,0,-60,-90,-60][k%8];
+      if(ti===S.tab)h+=`<div class="node" style="transform:translateX(${off}px)"><button class="dot ${open?'':'locked'}" style="background:${done>=total?'#F2B33D':col}" ${open?`onclick="start(${k})"`:''}>${open?(done>=total?'👑':ICONS[k%ICONS.length]):'🔒'}</button><span>${esc(s.title)}</span><p class="sub">${done}/${total} lessons${ti===1?' · '+(done>=1?'scene unlocked':'then a conversation'):''}</p></div>`;
+      if(done<1)unlocked=false;k++})});uOff+=tr.units.length});
+  $.innerHTML=h+'</div>'+(S.tab===1?'<p class="tip" style="text-align:center;padding:0 24px 30px">Each skill has a speaking lesson, then a conversation scene where you answer out loud.</p>':'');
 }
 
+// ---------- lessons ----------
 let L;
-function start(k){regen();if(S.hearts<1){const m=Math.ceil((REGEN-(Date.now()-S.hAt))/60000);
-  $.innerHTML=topbar()+`<div class="center">${MASCOT}<div class="big">Out of hearts</div><p>A heart comes back every 30 minutes. Next one in ${m} min.</p><button class="btn" onclick="home()">Back</button></div>`;return}
-  const s=skills[k],li=Math.min(S.done[k]||0,s.lessons.length-1);
-  L={k,ex:s.lessons[li].map(e=>e),i:0,mistakes:0,first:s.lessons[li].length,title:s.title};show()}
-
-function show(){const e=L.ex[L.i],c=e.content;L.ans=null;
-  let h=`<div class="lesson"><div class="lhead"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:${L.i/L.ex.length*100}%"></i></div><span class="stat">❤️ ${S.hearts}</span></div><h2>${esc(e.prompt)}</h2><div id="body">`;
+function noHearts(){const m=Math.ceil((REGEN-(Date.now()-S.hAt))/60000);
+  $.innerHTML=topbar()+`<div class="center">${MASCOT}<div class="big">Out of hearts</div><p>A heart comes back every 30 minutes. Next one in ${m} min.</p><p class="tip">Conversation scenes don't use hearts, so you can still practise those.</p><button class="btn" onclick="home()">Back</button></div>`}
+function start(k){regen();const s=skills[k],li=Math.min(S.done[k]||0,s.lessons.length-1),les=s.lessons[li];
+  if(les.scene)return startScene(k,les.scene);
+  if(S.hearts<1)return noHearts();
+  L={k,ex:les.map(e=>e),i:0,mistakes:0,first:les.length,title:s.title};show()}
+// typing in Spanish becomes speaking (with a keyboard fallback)
+const spanishType=e=>e.type==='type_answer'&&/spanish/i.test(e.prompt);
+function show(){stopMic();SAYS=[];const e=L.ex[L.i],c=e.content;L.ans=null;let auto=null;
+  const prompt=spanishType(e)?'Say this in Spanish':e.prompt;
+  let h=`<div class="lesson"><div class="lhead"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:${L.i/L.ex.length*100}%"></i></div><span class="stat">❤️ ${S.hearts}</span></div><h2>${esc(prompt)}</h2><div id="body">`;
   if(e.type==='multiple_choice'){h+=`<div class="q">${esc(c.question)}</div><div class="opts">`+shuffle(c.options.map((o,j)=>j)).map(j=>`<button class="opt" data-j="${j}" onclick="pickOpt(this)">${esc(c.options[j].text)}</button>`).join('')+'</div>'}
-  if(e.type==='translate'){L.ans=[];h+=`<div class="q">${esc(c.source_text)}</div><div class="answer chips" id="ans"></div><div class="chips">`+shuffle(c.word_bank.map((w,j)=>j)).map(j=>`<button class="chip" id="w${j}" onclick="addWord(${j})">${esc(c.word_bank[j])}</button>`).join('')+'</div>'}
+  if(e.type==='listen'){auto=c.say;h+=`<div class="say">${spkBtns(c.say)}</div><div class="opts">`+shuffle(c.options.map((o,j)=>j)).map(j=>`<button class="opt" data-j="${j}" onclick="pickOpt(this)">${esc(c.options[j].text)}</button>`).join('')+'</div>'}
+  if(e.type==='translate'){L.ans=[];h+=`<div class="say">${spkBtns(c.source_text,'sm')}<div class="es">${esc(c.source_text)}</div></div><div class="answer chips" id="ans"></div><div class="chips">`+shuffle(c.word_bank.map((w,j)=>j)).map(j=>`<button class="chip" id="w${j}" onclick="addWord(${j})">${esc(c.word_bank[j])}</button>`).join('')+'</div>'}
   if(e.type==='match_pairs'){L.left=null;L.right=null;L.matched=0;const P=c.pairs;
     h+=`<div class="grid2"><div class="opts">`+shuffle(P.map((p,j)=>j)).map(j=>`<button class="opt" data-side="left" data-j="${j}" onclick="pairTap(this)">${esc(P[j].left)}</button>`).join('')+`</div><div class="opts">`+shuffle(P.map((p,j)=>j)).map(j=>`<button class="opt" data-side="right" data-j="${j}" onclick="pairTap(this)">${esc(P[j].right)}</button>`).join('')+'</div></div>'}
   if(e.type==='fill_blank'){h+=`<div class="sentence">${esc(c.sentence_parts[0])}<span class="blank" id="blank">&nbsp;</span>${esc(c.sentence_parts[1]||'')}</div><div class="opts grid2" style="margin-top:20px">`+shuffle(c.options).map(o=>`<button class="opt" onclick="pickBlank(this)">${esc(o)}</button>`).join('')+'</div>'}
-  if(e.type==='type_answer'){h+=`<div class="q">${esc(c.prompt_text)}</div><input class="txt" id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" oninput="L.ans=this.value.trim()||null;upd()" onkeydown="if(event.key==='Enter'&&L.ans)check()">`}
+  if(e.type==='speak'){h+=`<div class="say">${spkBtns(c.say)}<div><div class="es">${esc(c.say)}</div><div class="en">${esc(c.en)}</div></div></div>`+micUI()}
+  if(e.type==='respond'){auto=c.ask;h+=`<div class="say">${spkBtns(c.ask)}<div><div class="es">${esc(c.ask)}</div><div class="en" id="enq" style="display:none">${esc(c.en)}</div></div></div><button class="link" onclick="document.getElementById('enq').style.display='';this.remove()">Show English</button> <button class="link" onclick="this.outerHTML='<div class=hint>Try something like: <b>'+esc(L.ex[L.i].content.hint)+'</b></div>'">💡 Hint</button>`+micUI()}
+  if(spanishType(e)){h+=`<div class="q">${esc(c.prompt_text)}</div>`+micUI()}
+  else if(e.type==='type_answer'){h+=`<div class="q">${esc(c.prompt_text)}</div><input class="txt" id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" oninput="setAns(this.value)" onkeydown="if(event.key==='Enter')enterKey()">`}
   h+=`</div><div class="foot" id="foot">${e.type==='match_pairs'?'':'<button class="btn" id="chk" disabled onclick="check()">Check</button>'}</div></div>`;
-  $.innerHTML=h;}
-const upd=()=>{const b=document.getElementById('chk');if(b)b.disabled=!(L.ans!=null&&L.ans!==""&&(!Array.isArray(L.ans)||L.ans.length))};
-function pickOpt(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=+b.dataset.j;L.btn=b;upd()}
+  $.innerHTML=h;if(auto)speak(auto)}
+const upd=()=>{const b=document.getElementById('chk');if(b)b.disabled=!(L.ans!=null&&L.ans!==''&&(!Array.isArray(L.ans)||L.ans.length))};
+function enterKey(){const b=document.getElementById('chk');if(b&&!b.disabled)b.click()}
+function pickOpt(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=+b.dataset.j;upd()}
 function pickBlank(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=b.textContent;document.getElementById('blank').textContent=L.ans;upd()}
 function addWord(j){L.ans.push(j);document.getElementById('w'+j).classList.add('gone');drawAns()}
 function rmWord(n){const j=L.ans.splice(n,1)[0];document.getElementById('w'+j).classList.remove('gone');drawAns()}
@@ -125,23 +192,52 @@ function pairTap(b){if(b.classList.contains('gone'))return;const side=b.dataset.
       if(++L.matched===L.ex[L.i].content.pairs.length)feedback(true)}
     else{[a,r].forEach(x=>{x.classList.add('wrong','shake');setTimeout(()=>x.classList.remove('wrong','shake','sel'),450)});loseHeart();if(S.hearts<1)feedback(false,'Out of hearts')}}}
 function loseHeart(){regen();if(S.hearts>=MAXH)S.hAt=Date.now();S.hearts=Math.max(0,S.hearts-1);L.mistakes++;save();const st=document.querySelector('.lhead .stat');if(st)st.textContent='❤️ '+S.hearts}
-function check(){const e=L.ex[L.i],c=e.content;let ok=false,right='';
-  if(e.type==='multiple_choice'){ok=c.options[L.ans].correct;right=c.options.find(o=>o.correct).text}
+function check(){stopMic();const e=L.ex[L.i],c=e.content;let ok=false,right='';
+  if(e.type==='multiple_choice'||e.type==='listen'){ok=c.options[L.ans].correct;right=c.options.find(o=>o.correct).text}
   if(e.type==='translate'){ok=norm(L.ans.map(j=>c.word_bank[j]).join(' '))===norm(c.correct_words.join(' '));right=c.correct_words.join(' ')}
   if(e.type==='fill_blank'){ok=L.ans===c.correct_word;right=c.sentence_parts[0]+c.correct_word+(c.sentence_parts[1]||'')}
-  if(e.type==='type_answer'){ok=c.accepted_answers.some(a=>norm(a)===norm(L.ans));right=c.accepted_answers[0]}
-  if(!ok){loseHeart();L.ex.push(e)}
-  feedback(ok,right)}
-function feedback(ok,right){
-  document.querySelectorAll('#body button,#body input').forEach(x=>x.disabled=true);
-  const out=S.hearts<1&&!ok;
-  document.getElementById('foot').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?['Nice!','Great job!','Correct!','¡Muy bien!'][Math.random()*4|0]:'Not quite'}</b>${!ok&&right?`<p>Correct answer: ${esc(right)}</p>`:'<p></p>'}<button class="btn ${ok?'ok':'bad'}" onclick="${out?'home()':'next()'}">${out?'Back to path':'Continue'}</button></div>`}
-function next(){L.i++;if(S.hearts<1)return start(L.k);L.i<L.ex.length?show():finish()}
-function quit(){if(confirm('Quit this lesson? Progress in it will be lost.'))home()}
-function finish(){const acc=Math.round(L.first/(L.first+L.mistakes)*100),xp=10+(L.mistakes?0:5);
+  if(e.type==='type_answer'){ok=spanishType(e)?sayMatch(L.ans,c.accepted_answers):c.accepted_answers.some(a=>norm(a)===norm(L.ans));right=c.accepted_answers[0]}
+  if(e.type==='speak'){ok=sayMatch(L.ans,[c.say]);right=c.say}
+  if(e.type==='respond'){ok=kwMatch(L.ans,c.accept);right='For example: '+c.hint}
+  // speaking mistakes are often the microphone's fault: no heart lost, just try again or move on
+  const spoken=e.type==='speak'||e.type==='respond'||spanishType(e);
+  if(!ok&&!spoken){loseHeart();L.ex.push(e)}
+  feedback(ok,right,spoken&&!ok)}
+function feedback(ok,right,retry){
+  document.querySelectorAll('#body button:not(.spk),#body input').forEach(x=>x.disabled=true);
+  const out=S.hearts<1&&!ok&&!retry;
+  const msg=ok?['Nice!','Great job!','Correct!','¡Muy bien!','¡Perfecto!'][Math.random()*5|0]:retry?'Not quite':'Not quite';
+  const btns=retry?`<div class="row2"><button class="btn ghost" onclick="show()">Try again</button><button class="btn bad" onclick="next()">Continue</button></div>`:`<button class="btn ${ok?'ok':'bad'}" onclick="${out?'home()':'next()'}">${out?'Back to path':'Continue'}</button>`;
+  document.getElementById('foot').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${msg}</b>${!ok&&right?`<p>${right.startsWith('For example')?'':'Correct answer: '}${esc(right)}</p>`:'<p></p>'}${btns}</div>`;
+  if(ok){const e=L.ex[L.i];const say=e.content.say||(e.type==='fill_blank'?e.content.sentence_parts.join(e.content.correct_word):null);if(say&&e.type!=='speak')speak(say)}}
+function next(){stopMic();L.i++;if(S.hearts<1)return start(L.k);L.i<L.ex.length?show():finish()}
+function quit(){if(confirm('Quit this lesson? Progress in it will be lost.')){stopMic();home()}}
+function finish(xp){stopMic();const acc=Math.round(L.first/(L.first+L.mistakes)*100);xp=xp||10+(L.mistakes?0:5);
   const today=day(Date.now());if(S.last!==today){S.streak=streakNow()+1;S.last=today}
   S.xp+=xp;S.done[L.k]=Math.min((S.done[L.k]||0)+1,skills[L.k].lessons.length);save();
-  $.innerHTML=`<div class="center">${MASCOT}<div class="big">Lesson complete!</div><p>${esc(L.title)}</p><div class="cards"><div class="card"><small>XP</small>⭐ ${xp}</div><div class="card"><small>Accuracy</small>🎯 ${acc}%</div><div class="card"><small>Streak</small>🔥 ${S.streak}</div></div><button class="btn ok" onclick="home()">Continue</button></div>`}
+  $.innerHTML=`<div class="center">${MASCOT}<div class="big">${L.scene?'Conversation complete!':'Lesson complete!'}</div><p>${esc(L.title)}</p><div class="cards"><div class="card"><small>XP</small>⭐ ${xp}</div><div class="card"><small>Accuracy</small>🎯 ${acc}%</div><div class="card"><small>Streak</small>🔥 ${S.streak}</div></div><button class="btn ok" onclick="home()">Continue</button></div>`}
+
+// ---------- conversation scenes ----------
+function startScene(k,sc){L={k,scene:sc,i:0,miss:0,mistakes:0,first:sc.turns.length,title:sc.title};SAYS=[];
+  $.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" onclick="quit()">✕</button><div class="bar"><i id="sbar" style="width:0"></i></div></div><h2>🎭 ${esc(sc.title)}</h2><p class="setting">${esc(sc.setting)} Answer out loud. Tap a message to see it in English.</p><div class="chat" id="chat"></div><div class="foot" id="foot"></div></div>`;
+  npcTurn()}
+function bubble(cls,text,en){const d=document.createElement('div');d.className='bub '+cls;
+  if(cls==='npc'){const i=sayIdx(text);d.innerHTML=`<div class="row"><div><div>${esc(text)}</div><div class="en">${esc(en)}</div></div><button class="spk sm" style="flex:none" onclick="event.stopPropagation();speak(SAYS[${i}])">🔊</button></div>`;d.onclick=()=>d.classList.toggle('show')}
+  else d.textContent=text;
+  document.getElementById('chat').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'})}
+function npcTurn(){const tn=L.scene.turns[L.i];L.miss=0;L.ans=null;bubble('npc',tn.npc,tn.en);speak(tn.npc);replyUI()}
+function replyUI(extra=''){document.getElementById('foot').innerHTML=extra+micUI()+`<div class="row2" style="margin-top:14px"><button class="btn ghost" onclick="sceneHint()">💡 Hint</button><button class="btn" id="chk" disabled onclick="sendReply()">Send</button></div>`;
+  document.getElementById('foot').scrollIntoView({block:'end'})}
+function sceneHint(){const h=document.getElementById('hintbox');if(h)return;const f=document.getElementById('foot');f.insertAdjacentHTML('afterbegin',`<div class="hint" id="hintbox">Try something like: <b>${esc(L.scene.turns[L.i].hint)}</b></div>`)}
+function sendReply(){stopMic();const tn=L.scene.turns[L.i];
+  if(kwMatch(L.ans,tn.accept)){bubble('me',L.ans);advanceScene()}
+  else{L.miss++;L.mistakes++;
+    if(L.miss>=2){document.getElementById('foot').innerHTML=`<div class="fb bad"><b>Let's keep going</b><p>You could say: ${esc(tn.hint)}</p><div class="row2"><button class="btn ghost" onclick="replyUI()">Try again</button><button class="btn bad" onclick="useHint()">Say this</button></div></div>`}
+    else replyUI(`<div class="hint">Hmm, that doesn't quite answer the question. Try again, or tap 💡 Hint.</div>`)}}
+function useHint(){const tn=L.scene.turns[L.i];bubble('me',tn.hint);speak(tn.hint);advanceScene(1800)}
+function advanceScene(wait=500){L.i++;document.getElementById('sbar').style.width=(L.i/L.scene.turns.length*100)+'%';document.getElementById('foot').innerHTML='';
+  if(L.i>=L.scene.turns.length)setTimeout(()=>finish(20),900);else setTimeout(npcTurn,wait)}
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 home();
