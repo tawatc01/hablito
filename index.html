@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hablito">
+<meta name="theme-color" content="#FFF8EE">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Hablito</title>
+<style>
+:root{--bg:#FFF8EE;--ink:#2B2A33;--mute:#8A8597;--line:#EADFCF;--card:#fff;
+--a:#E8664A;--a2:#C24E35;--ok:#2E9E8F;--ok2:#21786C;--okbg:#DDF3EF;--bad:#D64550;--badbg:#FBE1E3;--gold:#F2B33D;--sky:#5B7FD6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"SF Pro Rounded",system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:2px solid var(--line)}
+.stat{font-weight:800;display:flex;gap:5px;align-items:center}
+.brand{font-weight:900;font-size:20px;color:var(--a)}
+.path{padding:10px 0 40px}
+.unit{margin:18px 16px 8px;padding:14px 16px;border-radius:18px;color:#fff;font-weight:800}
+.unit small{display:block;font-weight:600;opacity:.85}
+.node{display:flex;flex-direction:column;align-items:center;margin:14px 0}
+.dot{width:74px;height:70px;border-radius:50%;border:none;font-size:30px;color:#fff;font-weight:900;box-shadow:0 7px 0 rgba(0,0,0,.22);cursor:pointer}
+.dot:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.dot.locked{background:#DCD3C4!important;color:#A79E8E;box-shadow:0 7px 0 #C2B8A6}
+.node span{margin-top:12px;font-weight:700;font-size:15px}
+.node .sub{color:var(--mute);font-size:13px;margin:0;font-weight:600}
+.btn{width:100%;padding:15px;border:none;border-radius:16px;font:inherit;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--a);box-shadow:0 5px 0 var(--a2);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--a2)}
+.btn[disabled]{background:#E3DACB;color:#A79E8E;box-shadow:0 5px 0 #CFC4B2}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}.btn.bad{background:var(--bad);box-shadow:0 5px 0 #A8323C}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.lesson{flex:1;display:flex;flex-direction:column;padding:12px 18px}
+.lhead{display:flex;gap:12px;align-items:center}
+.x{background:none;border:none;font-size:26px;color:var(--mute)}
+.bar{flex:1;height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+h2{font-size:23px;margin:24px 0 16px}
+.q{font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;display:inline-block;margin-bottom:18px;background:#fff}
+.opts{display:grid;gap:10px}
+.opt,.chip{font:inherit;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px;text-align:left;color:var(--ink);cursor:pointer}
+.opt.sel,.chip.sel{border-color:var(--sky);background:#E8EEFB;color:#2F4F9E}
+.opt.gone,.chip.gone{opacity:.25;pointer-events:none}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:9px 13px}
+.answer{min-height:60px;border-bottom:2px solid var(--line);margin-bottom:20px;padding-bottom:8px}
+input.txt{width:100%;font:inherit;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff}
+.sentence{font-size:21px;line-height:2}.blank{display:inline-block;min-width:80px;border-bottom:3px solid var(--sky);text-align:center;color:#2F4F9E;font-weight:700}
+.foot{margin-top:auto;padding:16px 0 10px}
+.fb{margin:0 -18px;padding:16px 18px 10px;border-radius:20px 20px 0 0}
+.fb.ok{background:var(--okbg);color:var(--ok2)}.fb.bad{background:var(--badbg);color:#A8323C}
+.fb b{display:block;font-size:20px;margin-bottom:4px}.fb p{margin:0 0 12px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.big{font-size:30px;font-weight:900;margin:10px 0}
+.cards{display:flex;gap:10px;margin:18px 0 30px}
+.card{border:2px solid var(--line);border-radius:14px;padding:10px 16px;background:#fff;font-weight:800}
+.card small{display:block;color:var(--mute);font-weight:600}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mascot{width:120px;height:120px}
+.tip{color:var(--mute);font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="course.js"></script>
+<script>
+const MAXH=5, REGEN=30*60*1000, COLORS=['#E8664A','#2E9E8F','#5B7FD6','#B65FB8'];
+const ICONS=['🥚','💬','☕','🍞','🐻','✨','✈️','🔢','❓','🎵','☀️','👪'];
+const MASCOT=`<svg class="mascot" viewBox="0 0 120 120"><path d="M20 55a40 36 0 1 1 22 33l-20 14 6-20a40 36 0 0 1-8-27z" fill="#E8664A"/><circle cx="46" cy="52" r="9" fill="#fff"/><circle cx="76" cy="52" r="9" fill="#fff"/><circle cx="48" cy="54" r="4.5" fill="#2B2A33"/><circle cx="78" cy="54" r="4.5" fill="#2B2A33"/><path d="M48 72q13 11 26 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="96" cy="26" r="9" fill="#F2B33D"/></svg>`;
+let S=JSON.parse(localStorage.getItem('hablito')||'null')||{done:{},xp:0,hearts:MAXH,hAt:Date.now(),streak:0,last:null};
+const save=()=>localStorage.setItem('hablito',JSON.stringify(S));
+const $=document.getElementById('app');
+const day=d=>new Date(d).toDateString();
+function regen(){if(S.hearts>=MAXH){S.hAt=Date.now();return}const n=Math.floor((Date.now()-S.hAt)/REGEN);if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.hAt+=n*REGEN}save()}
+function streakNow(){if(!S.last)return 0;const diff=Math.round((new Date(day(Date.now()))-new Date(day(S.last)))/864e5);return diff<=1?S.streak:0}
+const skills=[];COURSE.forEach((u,ui)=>u.skills.forEach(s=>skills.push({...s,ui})));
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function topbar(){regen();const mins=S.hearts<MAXH?Math.ceil((REGEN-(Date.now()-S.hAt))/60000):0;
+return `<div class="top"><span class="brand">Hablito</span><span class="stat">🔥 ${streakNow()}</span><span class="stat">⭐ ${S.xp}</span><span class="stat" title="${mins?'+1 in '+mins+' min':''}">❤️ ${S.hearts}</span></div>`}
+
+function home(){
+  let h=topbar()+'<div class="path">',idx=0,unlocked=true;
+  COURSE.forEach((u,ui)=>{h+=`<div class="unit" style="background:${COLORS[ui]}">Unit ${ui+1}<small>${esc(u.title)}</small></div>`;
+    u.skills.forEach((s,si)=>{const k=idx,done=S.done[k]||0,total=s.lessons.length,open=unlocked,off=[0,60,90,60,0,-60,-90,-60][k%8];
+      h+=`<div class="node" style="transform:translateX(${off}px)"><button class="dot ${open?'':'locked'}" style="background:${done>=total?'#F2B33D':COLORS[ui]}" onclick="${open?`start(${k})`:''}">${open?(done>=total?'👑':ICONS[k]):'🔒'}</button><span>${esc(s.title)}</span><p class="sub">${done}/${total} lessons</p></div>`;
+      if(done<1)unlocked=false;idx++})});
+  $.innerHTML=h+'</div>';
+}
+
+let L;
+function start(k){regen();if(S.hearts<1){const m=Math.ceil((REGEN-(Date.now()-S.hAt))/60000);
+  $.innerHTML=topbar()+`<div class="center">${MASCOT}<div class="big">Out of hearts</div><p>A heart comes back every 30 minutes. Next one in ${m} min.</p><button class="btn" onclick="home()">Back</button></div>`;return}
+  const s=skills[k],li=Math.min(S.done[k]||0,s.lessons.length-1);
+  L={k,ex:s.lessons[li].map(e=>e),i:0,mistakes:0,first:s.lessons[li].length,title:s.title};show()}
+
+function show(){const e=L.ex[L.i],c=e.content;L.ans=null;
+  let h=`<div class="lesson"><div class="lhead"><button class="x" onclick="quit()">✕</button><div class="bar"><i style="width:${L.i/L.ex.length*100}%"></i></div><span class="stat">❤️ ${S.hearts}</span></div><h2>${esc(e.prompt)}</h2><div id="body">`;
+  if(e.type==='multiple_choice'){h+=`<div class="q">${esc(c.question)}</div><div class="opts">`+shuffle(c.options.map((o,j)=>j)).map(j=>`<button class="opt" data-j="${j}" onclick="pickOpt(this)">${esc(c.options[j].text)}</button>`).join('')+'</div>'}
+  if(e.type==='translate'){L.ans=[];h+=`<div class="q">${esc(c.source_text)}</div><div class="answer chips" id="ans"></div><div class="chips">`+shuffle(c.word_bank.map((w,j)=>j)).map(j=>`<button class="chip" id="w${j}" onclick="addWord(${j})">${esc(c.word_bank[j])}</button>`).join('')+'</div>'}
+  if(e.type==='match_pairs'){L.left=null;L.right=null;L.matched=0;const P=c.pairs;
+    h+=`<div class="grid2"><div class="opts">`+shuffle(P.map((p,j)=>j)).map(j=>`<button class="opt" data-side="left" data-j="${j}" onclick="pairTap(this)">${esc(P[j].left)}</button>`).join('')+`</div><div class="opts">`+shuffle(P.map((p,j)=>j)).map(j=>`<button class="opt" data-side="right" data-j="${j}" onclick="pairTap(this)">${esc(P[j].right)}</button>`).join('')+'</div></div>'}
+  if(e.type==='fill_blank'){h+=`<div class="sentence">${esc(c.sentence_parts[0])}<span class="blank" id="blank">&nbsp;</span>${esc(c.sentence_parts[1]||'')}</div><div class="opts grid2" style="margin-top:20px">`+shuffle(c.options).map(o=>`<button class="opt" onclick="pickBlank(this)">${esc(o)}</button>`).join('')+'</div>'}
+  if(e.type==='type_answer'){h+=`<div class="q">${esc(c.prompt_text)}</div><input class="txt" id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" oninput="L.ans=this.value.trim()||null;upd()" onkeydown="if(event.key==='Enter'&&L.ans)check()">`}
+  h+=`</div><div class="foot" id="foot">${e.type==='match_pairs'?'':'<button class="btn" id="chk" disabled onclick="check()">Check</button>'}</div></div>`;
+  $.innerHTML=h;}
+const upd=()=>{const b=document.getElementById('chk');if(b)b.disabled=!(L.ans&&(!Array.isArray(L.ans)||L.ans.length))};
+function pickOpt(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=+b.dataset.j;L.btn=b;upd()}
+function pickBlank(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=b.textContent;document.getElementById('blank').textContent=L.ans;upd()}
+function addWord(j){L.ans.push(j);document.getElementById('w'+j).classList.add('gone');drawAns()}
+function rmWord(n){const j=L.ans.splice(n,1)[0];document.getElementById('w'+j).classList.remove('gone');drawAns()}
+function drawAns(){const c=L.ex[L.i].content;document.getElementById('ans').innerHTML=L.ans.map((j,n)=>`<button class="chip sel" onclick="rmWord(${n})">${esc(c.word_bank[j])}</button>`).join('');upd()}
+function pairTap(b){if(b.classList.contains('gone'))return;const side=b.dataset.side;
+  document.querySelectorAll(`[data-side=${side}]`).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L[side]=b;
+  if(L.left&&L.right){const a=L.left,r=L.right;L.left=L.right=null;
+    if(a.dataset.j===r.dataset.j){[a,r].forEach(x=>{x.classList.remove('sel');x.classList.add('good');setTimeout(()=>x.classList.add('gone'),250)});
+      if(++L.matched===L.ex[L.i].content.pairs.length)feedback(true)}
+    else{[a,r].forEach(x=>{x.classList.add('wrong','shake');setTimeout(()=>x.classList.remove('wrong','shake','sel'),450)});loseHeart();if(S.hearts<1)feedback(false,'Out of hearts')}}}
+function loseHeart(){regen();if(S.hearts>=MAXH)S.hAt=Date.now();S.hearts=Math.max(0,S.hearts-1);L.mistakes++;save();const st=document.querySelector('.lhead .stat');if(st)st.textContent='❤️ '+S.hearts}
+function check(){const e=L.ex[L.i],c=e.content;let ok=false,right='';
+  if(e.type==='multiple_choice'){ok=c.options[L.ans].correct;right=c.options.find(o=>o.correct).text}
+  if(e.type==='translate'){ok=norm(L.ans.map(j=>c.word_bank[j]).join(' '))===norm(c.correct_words.join(' '));right=c.correct_words.join(' ')}
+  if(e.type==='fill_blank'){ok=L.ans===c.correct_word;right=c.sentence_parts[0]+c.correct_word+(c.sentence_parts[1]||'')}
+  if(e.type==='type_answer'){ok=c.accepted_answers.some(a=>norm(a)===norm(L.ans));right=c.accepted_answers[0]}
+  if(!ok){loseHeart();L.ex.push(e)}
+  feedback(ok,right)}
+function feedback(ok,right){
+  document.querySelectorAll('#body button,#body input').forEach(x=>x.disabled=true);
+  const out=S.hearts<1&&!ok;
+  document.getElementById('foot').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?['Nice!','Great job!','Correct!','¡Muy bien!'][Math.random()*4|0]:'Not quite'}</b>${!ok&&right?`<p>Correct answer: ${esc(right)}</p>`:'<p></p>'}<button class="btn ${ok?'ok':'bad'}" onclick="${out?'home()':'next()'}">${out?'Back to path':'Continue'}</button></div>`}
+function next(){L.i++;if(S.hearts<1)return start(L.k);L.i<L.ex.length?show():finish()}
+function quit(){if(confirm('Quit this lesson? Progress in it will be lost.'))home()}
+function finish(){const acc=Math.round(L.first/(L.first+L.mistakes)*100),xp=10+(L.mistakes?0:5);
+  const today=day(Date.now());if(S.last!==today){S.streak=streakNow()+1;S.last=today}
+  S.xp+=xp;S.done[L.k]=Math.min((S.done[L.k]||0)+1,skills[L.k].lessons.length);save();
+  $.innerHTML=`<div class="center">${MASCOT}<div class="big">Lesson complete!</div><p>${esc(L.title)}</p><div class="cards"><div class="card"><small>XP</small>⭐ ${xp}</div><div class="card"><small>Accuracy</small>🎯 ${acc}%</div><div class="card"><small>Streak</small>🔥 ${S.streak}</div></div><button class="btn ok" onclick="home()">Continue</button></div>`}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+home();
+if(!standalone&&!localStorage.getItem('hablito-tip')&&/iPhone|iPad/.test(navigator.userAgent)){localStorage.setItem('hablito-tip',1);alert('Tip: tap the Share button, then "Add to Home Screen" to install Hablito as an app.')}
+</script>
+</body>
+</html>
