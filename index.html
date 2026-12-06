@@ -122,20 +122,28 @@ function speak(text,slow){if(!('speechSynthesis' in window))return;speechSynthes
 const sayIdx=t=>{SAYS.push(t);return SAYS.length-1};
 const spkBtns=(text,cls='')=>{const i=sayIdx(text);return `<button class="spk ${cls}" onclick="speak(SAYS[${i}])" aria-label="Play">🔊</button><button class="spk sm slow" onclick="speak(SAYS[${i}],1)" aria-label="Play slowly">🐢</button>`};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HOMESCREEN=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+// Home Screen apps on iPhone can't use speech recognition, so they use the keyboard's own dictation mic instead
+const dictMode=()=>!SR||S.dictate||(IOS&&HOMESCREEN);
 let REC=null;
-function micUI(){return `<div class="mic">${SR?`<button class="micbtn" id="micbtn" onclick="listen()" aria-label="Speak">🎤</button><div class="heard" id="heard">Tap the mic and speak</div><button class="link" id="typeLink" onclick="showType()">⌨️ Type instead</button>`:''}
-<input class="txt" id="typed" ${SR?'style="display:none"':''} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer in Spanish" oninput="setAns(this.value)" onkeydown="if(event.key==='Enter')enterKey()"></div>`}
+const DICT_HELP=`<div class="hint" style="text-align:left">🎤 Tap the box, then tap the <b>microphone on your keyboard</b> and speak.<br><span class="en">No microphone, or it writes English? Add a Spanish keyboard (Settings → General → Keyboard → Keyboards → Add New Keyboard → Español), then tap 🌐 on the keyboard to switch to it.</span></div>`;
+function micUI(){const d=dictMode();return `<div class="mic">${d?DICT_HELP:`<button class="micbtn" id="micbtn" onclick="listen()" aria-label="Speak">🎤</button><div class="heard" id="heard">Tap the mic and speak</div><button class="link" id="typeLink" onclick="showType()">⌨️ Type instead</button>`}
+<input class="txt" id="typed" ${d?'':'style="display:none"'} lang="es" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${d?'Tap here, then 🎤 on the keyboard':'Type your answer in Spanish'}" oninput="setAns(this.value)" onkeydown="if(event.key==='Enter')enterKey()"></div>`}
 function showType(){const i=document.getElementById('typed');i.style.display='';i.focus();const l=document.getElementById('typeLink');if(l)l.style.display='none'}
+function toDictation(){S.dictate=true;save();const m=document.querySelector('.mic');if(m){const v=document.getElementById('typed').value;m.outerHTML=micUI();document.getElementById('typed').value=v}}
 function setAns(v){L.ans=v.trim()||null;upd()}
 function listen(){const b=document.getElementById('micbtn'),h=document.getElementById('heard');
   if(REC){REC.stop();return}
   speechSynthesis&&speechSynthesis.cancel();
+  let got=false,err=null;const t0=Date.now();
   REC=new SR();REC.lang='es-ES';REC.interimResults=true;REC.continuous=false;REC.maxAlternatives=1;
   b.classList.add('on');h.className='heard';h.textContent='Listening…';
-  REC.onresult=e=>{const txt=Array.from(e.results).map(r=>r[0].transcript).join('');h.className='heard got';h.textContent='“'+txt+'”';setAns(txt)};
-  REC.onerror=e=>{h.className='heard';h.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone is blocked. Allow it in Settings, or type instead.':"Didn't catch that. Tap the mic and try again."};
-  REC.onend=()=>{b.classList.remove('on');REC=null};
-  try{REC.start()}catch(err){b.classList.remove('on');REC=null;showType()}}
+  REC.onresult=e=>{got=true;const txt=Array.from(e.results).map(r=>r[0].transcript).join('');h.className='heard got';h.textContent='“'+txt+'”';setAns(txt)};
+  REC.onerror=e=>{err=e.error;h.className='heard';h.textContent="Didn't catch that. Tap the mic and try again."};
+  // a blocked or broken recogniser: switch to keyboard dictation for good
+  REC.onend=()=>{b.classList.remove('on');REC=null;if(!got&&(['not-allowed','service-not-allowed','audio-capture','network'].includes(err)||(!err&&Date.now()-t0<1200)))toDictation()};
+  try{REC.start()}catch(e){b.classList.remove('on');REC=null;toDictation()}}
 function stopMic(){if(REC){try{REC.abort()}catch(e){}REC=null}}
 
 // ---------- home ----------
@@ -239,9 +247,8 @@ function advanceScene(wait=500){L.i++;document.getElementById('sbar').style.widt
   if(L.i>=L.scene.turns.length)setTimeout(()=>finish(20),900);else setTimeout(npcTurn,wait)}
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 home();
-if(!standalone&&!localStorage.getItem('hablito-tip')&&/iPhone|iPad/.test(navigator.userAgent)){localStorage.setItem('hablito-tip',1);alert('Tip: tap the Share button, then "Add to Home Screen" to install Hablito as an app.')}
+if(!HOMESCREEN&&!localStorage.getItem('hablito-tip')&&/iPhone|iPad/.test(navigator.userAgent)){localStorage.setItem('hablito-tip',1);alert('Tip: tap the Share button, then "Add to Home Screen" to install Hablito as an app.')}
 </script>
 </body>
 </html>
