@@ -92,24 +92,27 @@ input.txt{width:100%;font:inherit;padding:14px;border:2px solid var(--line);bord
 <div id="app"></div>
 <script src="course.js"></script>
 <script src="course2.js"></script>
+<script src="course3.js"></script>
 <script>
-const MAXH=5, REGEN=30*60*1000, COLORS=['#E8664A','#2E9E8F','#5B7FD6','#B65FB8','#D9822B','#3D8C5C','#7A5FC2'];
-const ICONS=['🥚','💬','☕','🍞','🐻','✨','✈️','🔢','❓','🎵','☀️','👪','🗓️','📸','🩺','📅','🎬','💼','🏨','🛍️','🚇'];
+const MAXH=5, REGEN=30*60*1000, COLORS=['#E8664A','#2E9E8F','#5B7FD6','#B65FB8','#D9822B','#3D8C5C','#7A5FC2','#C2456B','#2F7FA3','#8A6D1F'];
+const ICONS=['🥚','💬','☕','🍞','🐻','✨','✈️','🔢','❓','🎵','☀️','👪','🗓️','📸','🩺','📅','🎬','💼','🏨','🛍️','🚇','🌍','📖','🔧','💡','🌠','💬','🤔','💼','⚖️'];
 const MASCOT=`<svg class="mascot" viewBox="0 0 120 120"><path d="M20 55a40 36 0 1 1 22 33l-20 14 6-20a40 36 0 0 1-8-27z" fill="#E8664A"/><circle cx="46" cy="52" r="9" fill="#fff"/><circle cx="76" cy="52" r="9" fill="#fff"/><circle cx="48" cy="54" r="4.5" fill="#2B2A33"/><circle cx="78" cy="54" r="4.5" fill="#2B2A33"/><path d="M48 72q13 11 26 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="96" cy="26" r="9" fill="#F2B33D"/></svg>`;
 let S=JSON.parse(localStorage.getItem('hablito')||'null')||{done:{},xp:0,hearts:MAXH,hAt:Date.now(),streak:0,last:null};
 if(!S.tab)S.tab=0;
+if(!S.v3){S.tab=2;S.v3=1}
 const save=()=>localStorage.setItem('hablito',JSON.stringify(S));
 const $=document.getElementById('app');
 const day=d=>new Date(d).toDateString();
 function regen(){if(S.hearts>=MAXH){S.hAt=Date.now();return}const n=Math.floor((Date.now()-S.hAt)/REGEN);if(n>0){S.hearts=Math.min(MAXH,S.hearts+n);S.hAt+=n*REGEN}save()}
 function streakNow(){if(!S.last)return 0;const diff=Math.round((new Date(day(Date.now()))-new Date(day(S.last)))/864e5);return diff<=1?S.streak:0}
-const TRACKS=[{name:'Beginner',units:COURSE},{name:'Intermediate',units:COURSE2}];
+const TRACKS=[{name:'Beginner',units:COURSE},{name:'Intermediate',units:COURSE2},{name:'Advanced',units:COURSE3}];
+const TAB_ORDER=[2,1,0];
 const skills=[];TRACKS.forEach((tr,ti)=>tr.units.forEach((u,ui)=>u.skills.forEach(s=>skills.push({...s,ti,ui}))));
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[¿?¡!.,;:"'«»…-]/g,' ').replace(/\s+/g,' ').trim();
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // does a spoken/typed reply fit one of the accepted keyword patterns?
-const kwMatch=(reply,accept)=>{const w=norm(reply).split(' ').filter(Boolean);return w.length>0&&accept.some(p=>p.split(' ').every(k=>k.split('|').some(a=>w.some(x=>x.startsWith(norm(a))))))};
+const kwMatch=(reply,accept)=>{const w=norm(reply).split(' ').filter(Boolean);return w.length>0&&accept.some(p=>p.split(' ').every(k=>k[0]==='#'?w.length>=+k.slice(1):k.split('|').some(a=>{a=norm(a);return w.some(x=>a[0]==='*'?x.endsWith(a.slice(1))&&x.length>=a.length:x.startsWith(a))})))};
 // is a spoken sentence close enough to the target (75% of its words)?
 const sayMatch=(reply,targets)=>{const w=new Set(norm(reply).split(' '));return targets.some(t=>{const tw=norm(t).split(' ');return tw.filter(x=>w.has(x)).length/tw.length>=0.75})};
 
@@ -151,14 +154,14 @@ function topbar(){regen();const mins=S.hearts<MAXH?Math.ceil((REGEN-(Date.now()-
 return `<div class="top"><span class="brand">Hablito</span><span class="stat">🔥 ${streakNow()}</span><span class="stat">⭐ ${S.xp}</span><span class="stat" title="${mins?'+1 in '+mins+' min':''}">❤️ ${S.hearts}</span></div>`}
 function setTab(i){S.tab=i;save();home()}
 function home(){stopMic();
-  let h=topbar()+`<div class="tabs">${TRACKS.map((tr,i)=>`<button class="${S.tab===i?'on':''}" onclick="setTab(${i})">${tr.name}</button>`).join('')}</div><div class="path">`;
+  let h=topbar()+`<div class="tabs">${TAB_ORDER.map(i=>`<button class="${S.tab===i?'on':''}" onclick="setTab(${i})">${TRACKS[i].name}</button>`).join('')}</div><div class="path">`;
   let k=0,unlocked=true,uOff=0;
   TRACKS.forEach((tr,ti)=>{unlocked=true;tr.units.forEach((u,ui)=>{const col=COLORS[(uOff+ui)%COLORS.length];
     if(ti===S.tab)h+=`<div class="unit" style="background:${col}">Unit ${ui+1}<small>${esc(u.title)}</small></div>`;
     u.skills.forEach(s=>{const done=S.done[k]||0,total=s.lessons.length,open=unlocked,off=[0,60,90,60,0,-60,-90,-60][k%8];
-      if(ti===S.tab)h+=`<div class="node" style="transform:translateX(${off}px)"><button class="dot ${open?'':'locked'}" style="background:${done>=total?'#F2B33D':col}" ${open?`onclick="start(${k})"`:''}>${open?(done>=total?'👑':ICONS[k%ICONS.length]):'🔒'}</button><span>${esc(s.title)}</span><p class="sub">${done}/${total} lessons${ti===1?' · '+(done>=1?'scene unlocked':'then a conversation'):''}</p></div>`;
+      if(ti===S.tab)h+=`<div class="node" style="transform:translateX(${off}px)"><button class="dot ${open?'':'locked'}" style="background:${done>=total?'#F2B33D':col}" ${open?`onclick="start(${k})"`:''}>${open?(done>=total?'👑':ICONS[k%ICONS.length]):'🔒'}</button><span>${esc(s.title)}</span><p class="sub">${done}/${total} lessons${ti>=1?' · '+(done>=1?'scene unlocked':'then a conversation'):''}</p></div>`;
       if(done<1)unlocked=false;k++})});uOff+=tr.units.length});
-  $.innerHTML=h+'</div>'+(S.tab===1?'<p class="tip" style="text-align:center;padding:0 24px 30px">Each skill has a speaking lesson, then a conversation scene where you answer out loud.</p>':'');
+  $.innerHTML=h+'</div>'+(S.tab>=1?'<p class="tip" style="text-align:center;padding:0 24px 30px">Each skill has a speaking lesson, then a conversation scene where you answer out loud.</p>':'');
 }
 
 // ---------- lessons ----------
