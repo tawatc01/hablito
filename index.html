@@ -112,7 +112,7 @@ function show(){const e=L.ex[L.i],c=e.content;L.ans=null;
   if(e.type==='type_answer'){h+=`<div class="q">${esc(c.prompt_text)}</div><input class="txt" id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" oninput="L.ans=this.value.trim()||null;upd()" onkeydown="if(event.key==='Enter'&&L.ans)check()">`}
   h+=`</div><div class="foot" id="foot">${e.type==='match_pairs'?'':'<button class="btn" id="chk" disabled onclick="check()">Check</button>'}</div></div>`;
   $.innerHTML=h;}
-const upd=()=>{const b=document.getElementById('chk');if(b)b.disabled=!(L.ans&&(!Array.isArray(L.ans)||L.ans.length))};
+const upd=()=>{const b=document.getElementById('chk');if(b)b.disabled=!(L.ans!=null&&L.ans!==""&&(!Array.isArray(L.ans)||L.ans.length))};
 function pickOpt(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=+b.dataset.j;L.btn=b;upd()}
 function pickBlank(b){document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.ans=b.textContent;document.getElementById('blank').textContent=L.ans;upd()}
 function addWord(j){L.ans.push(j);document.getElementById('w'+j).classList.add('gone');drawAns()}
